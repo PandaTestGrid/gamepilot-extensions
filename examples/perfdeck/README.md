@@ -41,3 +41,18 @@ python build_extension.py
 - Windows x64：需在 Windows 构建机单独打包
 
 Android 原生资产和 dex 的包名保留为设备端既有标识；运行时不安装 APK。
+
+## 重建 Android daemon
+
+需要 Android NDK 29 和 CMake/Ninja。protobuf 通过 CMake FetchContent 拉取；离线构建时把
+`PROTOBUF_SOURCE_DIR` 指向本地 protobuf 29.5 源码：
+
+```bash
+ANDROID_ABI=arm64-v8a \
+PROTOBUF_SOURCE_DIR=/path/to/protobuf-29.5 \
+./native/build_android_daemon.sh
+```
+
+产物为 `native/daemon/out/<abi>/perfdeck_daemon`，复制到
+`client/deps/daemon/<abi>/perfdeck_daemon` 后重新构建组件。Android 的既有包名和 dex 类名
+保留在设备端协议中，不能随意改。
