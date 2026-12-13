@@ -42,7 +42,13 @@ export function validateManifest(value) {
   if (!Array.isArray(value.panels) || !value.panels.length) throw new Error('panels 不能为空');
   for (const panel of value.panels) {
     if (!panel || typeof panel !== 'object' || typeof panel.id !== 'string' || typeof panel.title !== 'string') throw new Error('panel 无效');
-    if (panel.renderer !== 'web' || typeof panel.entry !== 'string' || !panel.entry.endsWith('.html')) throw new Error('panel 必须是 web + entry .html');
+    if (panel.renderer === 'web') {
+      if (typeof panel.entry !== 'string' || !panel.entry.endsWith('.html')) throw new Error('web panel 必须有 entry .html');
+    } else if (panel.renderer === 'host') {
+      if (typeof panel.view !== 'string' || !panel.view) throw new Error('host panel 必须有 view');
+    } else {
+      throw new Error('panel renderer 必须是 web 或 host');
+    }
   }
   if (!Array.isArray(value.commands)) throw new Error('commands 必须是数组');
   return value;
