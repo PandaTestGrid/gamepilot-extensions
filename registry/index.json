@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "extensions": [
+    {
+      "id": "gamepilot.hello-world",
+      "name": "Hello GamePilot",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "platforms": [
+        "macos-arm64",
+        "macos-x64",
+        "windows-x64"
+      ],
+      "permissions": [
+        "storage",
+        "vision.read"
+      ],
+      "description": "最小 Web 插件示例",
+      "publisher": "GamePilot",
+      "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/v1.0.0/gamepilot.hello-world-1.0.0.zip",
+      "sha256": "ad6ead4d272f3deebb5901a11a351a06362014c5f780af8bc23e2e10df34abb7",
+      "size": 2346
+    }
+  ]
+}

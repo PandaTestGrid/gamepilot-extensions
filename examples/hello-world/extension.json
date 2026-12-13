@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "gamepilot.hello-world",
+  "name": "Hello GamePilot",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "engines": { "gamepilot": ">=0.1.2" },
+  "platforms": ["macos-arm64", "macos-x64", "windows-x64"],
+  "publisher": "GamePilot",
+  "description": "最小 Web 插件示例",
+  "permissions": ["storage", "vision.read"],
+  "activationEvents": ["onCommand:open"],
+  "panels": [
+    {
+      "id": "main",
+      "title": "Hello",
+      "renderer": "web",
+      "entry": "ui/index.html",
+      "location": "center"
+    }
+  ],
+  "commands": [{ "id": "open", "title": "Hello", "panel": "main" }],
+  "checksums": {}
+}
