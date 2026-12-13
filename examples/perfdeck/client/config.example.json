@@ -1,0 +1,13 @@
+{
+  "name": "Android 性能测试",
+  "duration_seconds": 60,
+  "platform": "android",
+  "device_id": "a32b886d",
+  "package": "com.example.app",
+  "metrics": [
+    "power",
+    "gpu_counter"
+  ],
+  "test_mode": "wifi",
+  "output_dir": "./perf_results/android"
+}

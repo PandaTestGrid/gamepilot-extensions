@@ -1,0 +1,238 @@
+syntax = "proto3";
+
+package perfdeck;
+
+// Java：生成代码的包名与类名
+option java_package = "com.perfdeck.protobuf";
+option java_outer_classname = "PerfDeckMessageProto";
+option java_multiple_files = true;
+
+// C++：生成代码的命名空间（可选，不写则用 package 名）
+option cc_enable_arenas = true;
+
+enum MetricType {
+    POWER = 0;
+    GPU_COUNTER = 1;
+    SCREENSHOT = 2;
+    FPS = 3;
+    FRAME_POWER = 4;
+    GPU_FREQUENCY = 5;
+    TEMPERATURE = 6;
+    GPU_UTILIZATION = 7;
+    MEMORY = 8;
+    CPU_USAGE = 9;
+}
+
+message DaemonVersion {
+    string version = 1;
+}
+
+message VersionCheckReq {
+}
+
+message VersionCheckRsp {
+    DaemonVersion version = 1;
+}
+
+message AppInfo {
+    string packageName = 1;
+}
+
+message StartTestReq {
+    AppInfo appInfo = 1;
+}
+
+message StartTestRsp {
+}
+
+message EnableMetric {
+    bool enable = 1;
+    MetricType metricType = 2;
+}
+
+message EnableGpuMetric {
+    bool enable = 1;
+    int32 groupId = 2;
+    int32 metricId = 3;
+}
+
+message SetScreenshotInterval {
+    int32 interval = 1;
+}
+
+message SetPowerInterval {
+    int32 intervalMs = 1;
+}
+
+message Power {
+    double volatage = 1;
+    double current = 2;
+    double power = 3;
+}
+
+message GpuMetricInfo {
+    int32 id = 1;
+    string name = 2;
+    string description = 3;
+    string unit = 4;
+}
+
+message GpuGroupInfo {
+    int32 id = 1;
+    string name = 2;
+    string description = 3;
+    repeated GpuMetricInfo metricInfos = 4;
+}
+
+enum ValueType {
+    INTEGER64 = 0;
+    DOUBLE = 1;
+}
+
+message GpuMetric {
+    int32 groupId = 1;
+    int32 metricId = 2;
+    ValueType valueType = 3;
+    double value = 4;
+}
+
+message GpuMetricSelector {
+    int32 groupId = 1;
+    int32 metricId = 2;
+}
+
+message GpuCounter {
+    repeated GpuGroupInfo groupInfos = 1;
+    repeated GpuMetric metrics = 2;
+}
+
+enum ScreenShotFormat {
+    SCREENSHOT_FORMAT_UNKNOWN = 0;
+    SCREENSHOT_FORMAT_NONE = 1;
+    SCREENSHOT_FORMAT_CUSTOM = 2;
+    SCREENSHOT_FORMAT_TRANSLUCENT = 3;
+    SCREENSHOT_FORMAT_TRANSPARENT = 4;
+    SCREENSHOT_FORMAT_OPAQUE = 5;
+    SCREENSHOT_FORMAT_RGBA_8888 = 6;
+    SCREENSHOT_FORMAT_RGBX_8888 = 7;
+    SCREENSHOT_FORMAT_RGB_888 = 8;
+    SCREENSHOT_FORMAT_RGB_565 = 9;
+    SCREENSHOT_FORMAT_BGRA_8888 = 10;
+    SCREENSHOT_FORMAT_RGBA_5551 = 11;
+    SCREENSHOT_FORMAT_RGBA_4444 = 12;
+    SCREENSHOT_FORMAT_BGRX_8888 = 13;
+    SCREENSHOT_FORMAT_A_8 = 14;
+    SCREENSHOT_FORMAT_R_8 = 15;
+    SCREENSHOT_FORMAT_RGBA_FP16 = 16;
+    SCREENSHOT_FORMAT_RGBA_1010102 = 17;
+}
+
+enum DisplayOrientation {
+    DISPLAY_ORIENTATION_0 = 0;
+    DISPLAY_ORIENTATION_90 = 1;
+    DISPLAY_ORIENTATION_180 = 2;
+    DISPLAY_ORIENTATION_270 = 3;
+}
+
+message ScreenShot {
+    bytes screenshot = 1;
+    uint32 width = 2;
+    uint32 height = 3;
+    uint32 stride = 4;
+    uint32 bpp = 5;
+    ScreenShotFormat format = 6;
+    DisplayOrientation orientation = 7;
+}
+
+message FrameInfo {
+    int64 timestamp = 1;
+    int64 duration = 2;
+    bool inserted = 3;
+}
+
+message FpsStat {
+    double fps = 1;
+    repeated FrameInfo frames = 2;
+    double originFps = 3;
+    double insertedFps = 4;
+    int32 bigJank = 5;
+    int32 normalJank = 6;
+    double smooth = 7;
+    double tp90Fps = 8;
+}
+
+message FramePower {
+    double framePower = 1;
+}
+
+message GpuFrequency {
+    int32 gpuFrequency = 1;
+}
+
+message Temperature {
+    int32 cpuTemp = 1;
+    int32 gpuTemp = 2;
+    int32 batteryTemp = 3;
+}
+
+message GpuUtilization {
+    float utilization = 1;
+}
+
+message Memory {
+    int64 pssKb = 1;
+}
+
+message CpuCoreSample {
+    int32 coreId = 1;
+    double usage = 2;
+    int32 frequencyMhz = 3;
+}
+
+message CpuUsage {
+    double appUsage = 1;
+    double totalUsage = 2;
+    repeated CpuCoreSample cores = 3;
+}
+
+message Performance {
+    int64 timestamp = 1;
+    Power power = 2;
+    GpuCounter gpuCounter = 3;
+    ScreenShot screenshot = 4;
+    FpsStat fpsStat = 5;
+    FramePower framePower = 6;
+    GpuFrequency gpuFrequency = 7;
+    Temperature temperature = 8;
+    GpuUtilization gpuUtilization = 9;
+    Memory memory = 10;
+    CpuUsage cpuUsage = 11;
+}
+
+message StopTestReq {
+}
+
+message StopTestRsp {
+}
+
+message GetPowerReq {
+}
+
+message GetPowerRsp {
+    double volatage = 1;
+    double current = 2;
+    double power = 3;
+}
+
+message GetGpuCounterInfoReq {
+}
+
+message GetGpuCounterInfoRsp {
+    repeated GpuGroupInfo groupInfos = 1;
+}
+
+// level 对齐 Android log，4=INFO, 6=ERROR
+message DaemonLogNtf {
+    int32 level = 1;
+    string text = 2;
+}
