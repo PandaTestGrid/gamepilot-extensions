@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 COMPONENT_ID = "perfdeck-collector"
 VIEW = "perfdeck.perf.v1"
 

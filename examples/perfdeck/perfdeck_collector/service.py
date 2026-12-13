@@ -14,7 +14,7 @@ from typing import Any
 from . import backends, upstream
 from .model import Job, Session, new_id
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 
 def _require_str(payload: dict[str, Any], key: str) -> str:

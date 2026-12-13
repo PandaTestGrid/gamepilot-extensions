@@ -15,11 +15,11 @@ from protobuf import PerfDeckMessage_pb2 as perfdeck_pb2
 if TYPE_CHECKING:
     from .adapter import AndroidAdapter
 
-# 每次修改需要发布的 daemon 需要在 HappyAndroidDaemon/constants.h 中修改 kDaemonVersion，并同步修改 PERFDECK_DAEMON_VERSION，防止不主动更新 daemon
-PERFDECK_DAEMON_VERSION = "1.10"
+# 每次修改需要发布的 daemon 需要在 native/daemon/constants.h 中修改 kDaemonVersion，并同步修改 PERFDECK_DAEMON_VERSION，防止不主动更新 daemon
+PERFDECK_DAEMON_VERSION = "1.11"
 REMOTE_DAEMON_PATH = "/data/local/tmp/perfdeck_daemon"
 REMOTE_START_SH_PATH = "/data/local/tmp/start_perfdeck_daemon.sh"
-REMOTE_DEX_PATH = "/data/local/tmp/happy_perf.dex"
+REMOTE_DEX_PATH = "/data/local/tmp/perfdeck.dex"
 
 DEFAULT_TCPIP_PORT = 5555
 

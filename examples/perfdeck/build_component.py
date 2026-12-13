@@ -19,7 +19,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 COMPONENT_ID = "perfdeck-collector"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 # 组件 manifest 必须 <1 MiB：运行时里跟采集无关的交互式依赖（IPython/jedi/pip…）
 # 和测试/文档都要剔掉，否则 checksums 条目数会超过宿主的清单上限。
 IGNORE = shutil.ignore_patterns(
