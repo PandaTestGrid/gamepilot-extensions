@@ -5,20 +5,32 @@ GamePilot 的第三方插件仓库。插件包是带清单和校验值的 ZIP，
 ## 目录
 
 ```text
-registry/index.json        官方插件索引，宿主只读取这个文件
-schemas/extension.schema.json  manifest v2 JSON Schema
-examples/hello-world/      最小 Web 插件
-scripts/build_extension.py 构建插件包并打印索引条目
+registry/index.json          官方插件索引，宿主只读取这个文件
+schemas/extension.schema.json manifest v2 JSON Schema
+packages/sdk/                @gamepilot/plugin-sdk 类型契约
+packages/cli/                @gamepilot/plugin-cli 创建/校验/打包
+templates/basic/             新插件模板
+examples/hello-world/        已发布的最小 Web 插件
+scripts/build_extension.py   无 Node 环境的构建脚本
 ```
 
-## 构建最小插件
+## 创建和打包
 
 ```bash
-python3 scripts/build_extension.py examples/hello-world
+node packages/cli/bin/gamepilot-plugin.mjs create ./my-plugin \
+  --id example.hello --name "Hello"
+node packages/cli/bin/gamepilot-plugin.mjs pack ./my-plugin
 ```
 
-产物在 `dist/`。把产物上传到 GitHub Release，再把脚本打印的条目合并到
-`registry/index.json`，更新 `download` 为 Release 资产地址。
+产物在 `my-plugin/dist/`，同时生成一份可合并到 `registry/index.json` 的 JSON。
+也可以使用 `python3 scripts/build_extension.py my-plugin`。
+
+## 本地安装测试
+
+```bash
+# 构建产物直接拖入 GamePilot 扩展面板，或选择 ZIP
+open .   # 找到 my-plugin/dist/*.zip
+```
 
 ## manifest v2
 
@@ -40,4 +52,7 @@ python3 scripts/build_extension.py examples/hello-world
 4. 更新 `registry/index.json` 的 `version`、`download`、`sha256`、`size`。
 5. 推送 `registry/index.json`。
 
-插件包不提交到 git；Release 资产才是分发源。
+插件包不提交到 git；Release 资产才是分发源。GitHub Release 标签和
+`download` URL 必须一致。
+
+详细契约见宿主仓库 [docs/plugin-system.md](https://github.com/PandaTestGrid/Gamepilot/blob/main/docs/plugin-system.md)。

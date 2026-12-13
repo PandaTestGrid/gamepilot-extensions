@@ -1,0 +1,19 @@
+name: validate-extensions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and pack examples
+        run: |
+          node packages/cli/bin/gamepilot-plugin.mjs pack examples/hello-world
+          node packages/cli/bin/gamepilot-plugin.mjs validate examples/hello-world

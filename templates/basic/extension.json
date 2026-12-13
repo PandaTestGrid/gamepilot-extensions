@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "__ID__",
+  "name": "__NAME__",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "engines": { "gamepilot": ">=0.1.2" },
+  "platforms": ["macos-arm64", "macos-x64", "windows-x64"],
+  "publisher": "Your Name",
+  "permissions": ["storage"],
+  "activationEvents": [],
+  "panels": [{ "id": "main", "title": "__NAME__", "renderer": "web", "entry": "ui/index.html", "location": "center" }],
+  "commands": [],
+  "checksums": {}
+}

@@ -1,0 +1,9 @@
+{
+  "name": "gamepilot-extensions",
+  "private": true,
+  "packageManager": "pnpm@10.23.0",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "plugin": "node packages/cli/bin/gamepilot-plugin.mjs"
+  }
+}

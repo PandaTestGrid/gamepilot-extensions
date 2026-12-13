@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>__NAME__</title>
+<style>body{margin:0;padding:16px;background:#111317;color:#e7eaf0;font:14px system-ui,sans-serif}button{background:#1d4ed8;color:#fff;border:0;border-radius:4px;padding:6px 10px;cursor:pointer}</style></head>
+<body>
+<h1>__NAME__</h1>
+<p>当前设备：<strong id="device">-</strong></p>
+<button id="save" type="button">保存时间戳</button>
+<script>
+const api = window.gamepilot;
+const render = () => { document.querySelector('#device').textContent = api.context?.device?.name ?? '未连接'; };
+render();
+window.addEventListener('gamepilot:context', render);
+document.querySelector('#save').onclick = async () => { await api.storage.set({ at: Date.now() }); };
+</script>
+</body>
+</html>

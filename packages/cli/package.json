@@ -1,0 +1,10 @@
+{
+  "name": "@gamepilot/plugin-cli",
+  "version": "0.1.0",
+  "description": "GamePilot 插件构建、校验与打包 CLI",
+  "type": "module",
+  "bin": { "gamepilot-plugin": "./bin/gamepilot-plugin.mjs" },
+  "files": ["bin", "src", "templates", "README.md"],
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
