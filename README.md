@@ -8,7 +8,7 @@ GamePilot 的第三方插件仓库。插件包是带清单和校验值的 ZIP，
 registry/index.json          官方插件索引，宿主只读取这个文件
 schemas/extension.schema.json manifest v2 JSON Schema
 packages/sdk/                @gamepilot/plugin-sdk 类型契约
-packages/cli/                @gamepilot/plugin-cli 创建/校验/打包
+packages/cli/                @gamepilot/plugin-cli 创建/校验/打包/本地仓库
 templates/basic/             新插件模板
 examples/hello-world/        已发布的最小 Web 插件
 scripts/build_extension.py   无 Node 环境的构建脚本
@@ -27,10 +27,13 @@ node packages/cli/bin/gamepilot-plugin.mjs pack ./my-plugin
 
 ## 本地安装测试
 
+完整流程见 [docs/local-development.md](docs/local-development.md)：启动本地仓库后，GamePilot 可以直接安装和更新，不需要先发 Release。
+
 ```bash
-# 构建产物直接拖入 GamePilot 扩展面板，或选择 ZIP
-open .   # 找到 my-plugin/dist/*.zip
+node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 ```
+
+也可以直接把 `my-plugin/dist/*.zip` 拖入扩展面板，或点「安装 ZIP…」选择。
 
 ## manifest v2
 

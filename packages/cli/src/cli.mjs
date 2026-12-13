@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checksums, payloadFiles, readManifest } from './manifest.mjs';
@@ -14,6 +15,7 @@ function usage() {
   create <dir> --id <id> --name <name>   创建插件
   validate <dir>                         校验清单和文件
   pack <dir>                             构建 dist/<id>-<version>.zip
+  dev <dir> [--port 17890]               构建并启动本地插件仓库
 `);
 }
 function option(args, name) {
@@ -51,6 +53,13 @@ async function validate(args) {
 
 async function pack(args) {
   const root = path.resolve(args[0] ?? '.');
+  const result = await packInto(root);
+  console.log(result.file);
+  console.log(JSON.stringify(result.entry, null, 2));
+  return result;
+}
+
+async function packInto(root) {
   const manifest = await readManifest(root);
   const files = await payloadFiles(root);
   const digest = await checksums(root);
@@ -73,8 +82,57 @@ async function pack(args) {
     download: `https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/v${manifest.version}/${filename}`,
   };
   await writeFile(path.join(out, `${manifest.id}-${manifest.version}.json`), `${JSON.stringify(entry, null, 2)}\n`);
-  console.log(file);
-  console.log(JSON.stringify(entry, null, 2));
+  return { file, entry, manifest };
+}
+
+function contentType(file) {
+  if (file.endsWith('.json')) return 'application/json; charset=utf-8';
+  if (file.endsWith('.zip')) return 'application/zip';
+  return 'application/octet-stream';
+}
+
+async function serveDirectory(root, port) {
+  const server = createServer(async (request, response) => {
+    try {
+      const pathname = decodeURIComponent((request.url ?? '/').split('?')[0]);
+      const relative = pathname === '/' ? 'index.json' : pathname.replace(/^\/+/, '');
+      const file = path.resolve(root, relative);
+      if (file !== root && !file.startsWith(`${root}${path.sep}`)) {
+        response.writeHead(403).end('forbidden');
+        return;
+      }
+      const body = await readFile(file);
+      response.writeHead(200, { 'content-type': contentType(file), 'cache-control': 'no-store' });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end('not found');
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+  const url = `http://127.0.0.1:${port}/index.json`;
+  console.log(`local registry: ${url}`);
+  console.log(`GAMEPILOT_EXTENSION_DEV=1 GAMEPILOT_EXTENSION_REGISTRY=${url} pnpm --filter @gamepilot/desktop tauri dev`);
+}
+
+async function dev(args) {
+  const root = path.resolve(args[0] ?? '.');
+  const port = Number(option(args, '--port') ?? 17890);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) fail('端口必须在 1024-65535 之间');
+  const result = await packInto(root);
+  const directory = path.join(path.dirname(root), '.gamepilot-dev', result.manifest.id);
+  await mkdir(directory, { recursive: true });
+  const filename = path.basename(result.file);
+  await cp(result.file, path.join(directory, filename));
+  const download = `http://127.0.0.1:${port}/${filename}`;
+  const entry = { ...result.entry, download };
+  await writeFile(
+    path.join(directory, 'index.json'),
+    `${JSON.stringify({ schemaVersion: 1, extensions: [entry] }, null, 2)}\n`,
+  );
+  await serveDirectory(directory, port);
 }
 
 export async function run(argv) {
@@ -82,6 +140,7 @@ export async function run(argv) {
   if (command === 'create') return create(args);
   if (command === 'validate') return validate(args);
   if (command === 'pack' || command === 'build') return pack(args);
+  if (command === 'dev') return dev(args);
   usage();
   if (command && command !== '--help' && command !== '-h') process.exitCode = 1;
 }
