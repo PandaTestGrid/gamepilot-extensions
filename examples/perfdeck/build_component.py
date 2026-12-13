@@ -2,7 +2,7 @@
 
 The component contains an isolated CPython runtime, the NDJSON worker, a copy of
 PerfDeck headless collector subset, and the Android native assets
-(daemon / dex / APK / adb). It targets the host platform only.
+(daemon / dex / adb). It targets the host platform only.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 COMPONENT_ID = "perfdeck-collector"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 # 组件 manifest 必须 <1 MiB：运行时里跟采集无关的交互式依赖（IPython/jedi/pip…）
 # 和测试/文档都要剔掉，否则 checksums 条目数会超过宿主的清单上限。
 IGNORE = shutil.ignore_patterns(
@@ -65,7 +65,6 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--client-dir", dest="client_dir", default=str(ROOT / "client"))
     parser.add_argument("--runtime-python", default="", help="独立 CPython（非 venv）的 python 可执行文件")
     parser.add_argument("--adb", default="", help="adb 可执行文件；缺省用 PerfDeck deps/adb 里的")
-    parser.add_argument("--apk", default="", help="PerfDeck release APK；缺省用 <perfdeck>/deps/app/perfdeck.apk")
     parser.add_argument("--platform", default=default_platform, choices=["win32", "darwin"])
     parser.add_argument("--arch", default=default_arch)
     parser.add_argument("--out", default=str(ROOT / "dist"))
@@ -92,7 +91,7 @@ def _copy_client(source: Path, target: Path, target_platform: str) -> None:
 
     deps = target / "deps"
     deps.mkdir(exist_ok=True)
-    for name in ("daemon", "dex", "app"):
+    for name in ("daemon", "dex"):
         source_dir = source / "deps" / name
         if source_dir.exists():
             shutil.copytree(source_dir, deps / name)
@@ -190,10 +189,6 @@ def main() -> None:
     runtime_python = Path(args.runtime_python).resolve() if args.runtime_python else None
     if runtime_python is None or not runtime_python.is_file():
         raise SystemExit("缺少 --runtime-python（独立 CPython 3.12 的可执行文件）")
-    apk = Path(args.apk).resolve() if args.apk else source / "deps" / "app" / "perfdeck.apk"
-    if not apk.is_file():
-        raise SystemExit(f"缺少 PerfDeck APK: {apk}（先构建 release APK）")
-
     out = Path(args.out).resolve()
     stage = out / f"{COMPONENT_ID}-{VERSION}-{target[0]}-{target[1]}"
     archive_path = out / f"{stage.name}.zip"
@@ -203,9 +198,6 @@ def main() -> None:
     stage.mkdir()
 
     _copy_client(source, stage / "client", target[0])
-    # APK 可能不在 source/deps/app（构建机从别处拿到），以参数为准。
-    (stage / "client" / "deps" / "app").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(apk, stage / "client" / "deps" / "app" / "perfdeck.apk")
     _copy_runtime(runtime_python, stage / "runtime", args.install_deps)
 
     shutil.copy2(ROOT / "worker.py", stage / "worker.py")

@@ -14,7 +14,7 @@ from typing import Any
 from . import backends, upstream
 from .model import Job, Session, new_id
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def _require_str(payload: dict[str, Any], key: str) -> str:
@@ -89,7 +89,6 @@ class Service:
 
     def _op_hello(self, payload: dict[str, Any]) -> dict[str, Any]:
         assets = {
-            "apk": (self._client_dir / "deps" / "app" / "perfdeck.apk").is_file(),
             "dex": (self._client_dir / "deps" / "dex" / "perfdeck.dex").is_file(),
             "daemon": (self._client_dir / "deps" / "daemon" / "arm64-v8a" / "perfdeck_daemon").is_file(),
             "adb": bool(self._adb_path) or self._bundled_adb_ready(),

@@ -40,4 +40,4 @@ python build_extension.py
 - macOS arm64：Android（iOS 组件未随此包提供）
 - Windows x64：需在 Windows 构建机单独打包
 
-Android 原生资产和 APK 的包名保留为设备端既有标识，避免与已安装 APK、daemon 失配。
+Android 原生资产和 dex 的包名保留为设备端既有标识；运行时不安装 APK。

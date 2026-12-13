@@ -15,17 +15,11 @@ from protobuf import PerfDeckMessage_pb2 as perfdeck_pb2
 if TYPE_CHECKING:
     from .adapter import AndroidAdapter
 
-# 每次 android studio 打包好后需要复制到 deps\app 下，并改名为 perfdeck.apk
-PERFDECK_APP_NAME = "perfdeck.apk"
-# 每次修改需要发布的 app 需要在 android studio 修改 version name，并同步修改 PERFDECK_APP_VERSION，防止不主动更新 app
-PERFDECK_APP_VERSION = "1.1"
-PERFDECK_PACKAGE = "com.happyelements.happyperf"
-PERFDECK_DAEMON_SERVICE = "com.happyelements.happyperf/.DaemonPipeService"
 # 每次修改需要发布的 daemon 需要在 HappyAndroidDaemon/constants.h 中修改 kDaemonVersion，并同步修改 PERFDECK_DAEMON_VERSION，防止不主动更新 daemon
 PERFDECK_DAEMON_VERSION = "1.10"
 REMOTE_DAEMON_PATH = "/data/local/tmp/perfdeck_daemon"
 REMOTE_START_SH_PATH = "/data/local/tmp/start_perfdeck_daemon.sh"
-REMOTE_DEX_PATH = "/data/local/tmp/perfdeck.dex"
+REMOTE_DEX_PATH = "/data/local/tmp/happy_perf.dex"
 
 DEFAULT_TCPIP_PORT = 5555
 
@@ -89,35 +83,18 @@ def init_android_device(adapter: "AndroidAdapter") -> None:
             )
         if not local_start_sh.is_file():
             raise FileNotFoundError(
-                f"未找到 {local_start_sh}，请确认脚本已放在 HappyClient/deps/daemon 下"
+                f"未找到 {local_start_sh}，请确认启动脚本在 client/deps/daemon 下"
             )
         utils.push(adapter, str(local_daemon), REMOTE_DAEMON_PATH)
         utils.push(adapter, str(local_start_sh), REMOTE_START_SH_PATH)
         utils.shell(adapter, f"chmod +x {REMOTE_START_SH_PATH}")
         log_detail(case_name, device_id, "推送 daemon 成功")
 
-        if ensure_perfdeck_dex(adapter):
-            log_detail(case_name, device_id, "推送 dex 成功")
-        else:
-            log_detail(case_name, device_id, "未找到 dex 文件，跳过推送（Memory/电流/应用列表 dex 将不可用）")
-
-    # 检查是否已安装 PerfDeck 或者版本是否匹配，不匹配则从 deps/app 安装，并启动服务
-    if not utils.is_package_installed(adapter, PERFDECK_PACKAGE) or utils.get_package_version_name(adapter, PERFDECK_PACKAGE) != PERFDECK_APP_VERSION:
-        app_dir = deps_dir() / "app" / PERFDECK_APP_NAME
-        if app_dir.is_file():
-            msg = "等待安装 PerfDeck 应用，部分手机需主动确认"
-            log_detail(case_name, device_id, msg)
-            notify(StatusLevel.INFO, msg, auto_clear_ms=0)
-            utils.install_apk(adapter, str(app_dir))
-            log_detail(case_name, device_id, f"安装 {PERFDECK_APP_NAME} 成功")
-        else:
-            msg = (
-                f"请先通过Android Studio构建PerfDeck应用，并将其放置在deps/app目录下，并改名为 {PERFDECK_APP_NAME}"
-            )
-            log_detail(case_name, device_id, msg)
-            raise RuntimeError(msg)
+    # dex 由 daemon 通过 app_process 启动，不依赖 APK。
+    if ensure_perfdeck_dex(adapter):
+        log_detail(case_name, device_id, "推送 dex 成功")
     else:
-        log_detail(case_name, device_id, f"已安装 {PERFDECK_PACKAGE}")
+        raise RuntimeError("未找到 dex 文件，PerfDeck 无法提供内存和功耗数据")
 
     # 测试模式为 WiFi 且当前 adb 仍是 USB：tcpip、先连 WiFi、再等拔线。
     # 以 adb serial 是否为 ip:port 为准，不能看 _is_wifi_connected（假“远程连接”入口会误标）。
@@ -152,8 +129,6 @@ def init_android_device(adapter: "AndroidAdapter") -> None:
         utils.shell(adapter, f"sh {REMOTE_START_SH_PATH}")
         time.sleep(1)
         log_detail(case_name, device_id, "启动 daemon 成功")
-    utils.start_foreground_service(adapter, PERFDECK_DAEMON_SERVICE)
-    log_detail(case_name, device_id, "启动 DaemonPipeService 成功")
     
     # 端口映射
     utils.ensure_device_forward_port(
