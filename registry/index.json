@@ -7,7 +7,8 @@
       "version": "1.0.3",
       "apiVersion": 1,
       "platforms": [
-        "macos-arm64"
+        "macos-arm64",
+        "windows-x64"
       ],
       "permissions": [
         "perf.read",
@@ -17,7 +18,21 @@
       "publisher": "GamePilot",
       "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/perfdeck-v1.0.3/perfdeck-extension-1.0.3-macos-arm64.zip",
       "sha256": "03fb2eedec953cdc8ba6947af11f666749fa9150492f17697eed0c60034ab106",
-      "size": 24672259
+      "size": 24672259,
+      "assets": [
+        {
+          "platform": "macos-arm64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/perfdeck-v1.0.3/perfdeck-extension-1.0.3-macos-arm64.zip",
+          "sha256": "03fb2eedec953cdc8ba6947af11f666749fa9150492f17697eed0c60034ab106",
+          "size": 24672259
+        },
+        {
+          "platform": "windows-x64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/perfdeck-v1.0.3/perfdeck-extension-1.0.3-windows-x64.zip",
+          "sha256": "9eeca3190e5aa9841280c0ea77ab5879359f406ed6de9b909f2f4448ac5c1b2c",
+          "size": 62859718
+        }
+      ]
     },
     {
       "id": "gamepilot.hello-world",
