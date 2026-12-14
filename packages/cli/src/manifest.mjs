@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -59,4 +59,39 @@ export async function readManifest(root) {
   const value = JSON.parse(text);
   validateManifest(value);
   return value;
+}
+
+
+function sortValue(value) {
+  if (Array.isArray(value)) return value.map(sortValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortValue(value[key])]));
+  }
+  return value;
+}
+
+export function signaturePayload(manifest) {
+  const { signature, ...rest } = manifest;
+  return Buffer.from(JSON.stringify(sortValue(rest)), 'utf8');
+}
+
+export function signManifest(manifest, privateKeyPem) {
+  const privateKey = createPrivateKey(privateKeyPem);
+  if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error('签名密钥必须是 Ed25519');
+  const publicDer = createPublicKey(privateKey).export({ type: 'spki', format: 'der' });
+  const signature = sign(null, signaturePayload(manifest), privateKey).toString('base64url');
+  return `ed25519:${publicDer.toString('base64url')}:${signature}`;
+}
+
+export function verifyManifestSignature(manifest) {
+  if (!manifest?.signature) return true;
+  const parts = String(manifest.signature).split(':');
+  if (parts.length !== 3 || parts[0] !== 'ed25519') return false;
+  try {
+    const key = createPublicKey({ key: Buffer.from(parts[1], 'base64url'), format: 'der', type: 'spki' });
+    if (key.asymmetricKeyType !== 'ed25519') return false;
+    return verify(null, signaturePayload(manifest), key, Buffer.from(parts[2], 'base64url'));
+  } catch {
+    return false;
+  }
 }

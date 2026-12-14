@@ -44,7 +44,25 @@ node packages/cli/bin/gamepilot-plugin.mjs publish ./my-plugin --tag v1.0.0 --dr
 
 提交并推送 `registry/index.json`。GamePilot 扩展页刷新后会看到新版本。
 
+## 发布者签名（可选）
+
+首先生成 Ed25519 密钥（默认保存在 `~/.gamepilot/plugin-signing.pem`，不要提交到仓库）：
+
+```bash
+node packages/cli/bin/gamepilot-plugin.mjs keygen
+```
+
+构建、签名、重新打包：
+
+```bash
+node packages/cli/bin/gamepilot-plugin.mjs pack ./my-plugin
+node packages/cli/bin/gamepilot-plugin.mjs sign ./my-plugin
+node packages/cli/bin/gamepilot-plugin.mjs pack ./my-plugin
+```
+
+签名写入 `extension.json` 的 `signature` 字段，格式为 `ed25519:<SPKI DER base64url>:<签名 base64url>`；签名覆盖去掉 `signature` 后的完整 manifest。`validate` 会检查签名是否匹配。GamePilot 宿主对带签名的 ZIP 精确解包时验签；未签名包仍可用于本地开发。当前没有发布者身份认证中心，发布前应通过可信渠道分发公钥。
+
 ## 安全边界
 
-当前宿主校验 HTTPS 域名、ZIP 大小、SHA-256、manifest 和权限；
-发布者签名和自动更新尚未启用。不要发布来源不可信的 ZIP。
+宿主校验 HTTPS 域名、ZIP 大小、SHA-256、manifest 和权限；带签名的包另外校验发布者签名；
+自动更新和插件市场尚未启用。不要发布来源不可信的 ZIP。

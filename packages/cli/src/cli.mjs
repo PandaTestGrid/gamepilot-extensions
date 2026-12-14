@@ -1,14 +1,16 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
+import { homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checksums, payloadFiles, readManifest } from './manifest.mjs';
+import { checksums, payloadFiles, readManifest, signManifest, verifyManifestSignature } from './manifest.mjs';
 import { createZip } from './zip.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const templates = path.resolve(here, '../../../templates');
+const DEFAULT_KEY = path.join(homedir(), '.gamepilot', 'plugin-signing.pem');
 
 function usage() {
   console.log(`gamepilot-plugin <command>
@@ -18,6 +20,8 @@ function usage() {
   pack <dir>                             构建 dist/<id>-<version>.zip
   dev <dir> [--port 17890]               构建并启动本地插件仓库
   publish <dir> --tag <tag> [--registry registry/index.json] [--dry-run]  发布 GitHub Release 并更新索引
+  keygen [file]                         生成 Ed25519 插件签名密钥（默认 ~/.gamepilot/plugin-signing.pem）
+  sign <dir> [--key file]               给插件清单签名
 `);
 }
 function option(args, name) {
@@ -50,7 +54,35 @@ async function validate(args) {
   for (const file of files) {
     if (manifest.checksums[file] !== digest[file]) fail(`checksum 不匹配: ${file}`);
   }
+  if (!verifyManifestSignature(manifest)) fail('签名无效');
   console.log(`valid ${manifest.id}@${manifest.version} (${files.length} files)`);
+}
+
+async function keygen(args) {
+  const file = path.resolve(args[0] ?? DEFAULT_KEY);
+  await mkdir(path.dirname(file), { recursive: true });
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  await writeFile(file, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
+  const spki = publicKey.export({ type: 'spki', format: 'der' }).toString('base64url');
+  console.log(`private key: ${file}`);
+  console.log(`public key: ed25519:${spki}`);
+}
+
+async function sign(args) {
+  const root = path.resolve(args[0] ?? '.');
+  const manifest = await readManifest(root);
+  const files = await payloadFiles(root);
+  const digest = await checksums(root);
+  if (!manifest.checksums || Object.keys(manifest.checksums).length !== files.length)
+    fail('checksums 未覆盖全部文件，请先 pack');
+  for (const file of files) {
+    if (manifest.checksums[file] !== digest[file]) fail(`checksum 不匹配，请先 pack: ${file}`);
+  }
+  const keyFile = path.resolve(option(args, '--key') ?? DEFAULT_KEY);
+  const pem = await readFile(keyFile, 'utf8');
+  manifest.signature = signManifest(manifest, pem);
+  await writeFile(path.join(root, 'extension.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`signed ${manifest.id}@${manifest.version}`);
 }
 
 async function pack(args) {
@@ -66,6 +98,7 @@ async function packInto(root) {
   const files = await payloadFiles(root);
   const digest = await checksums(root);
   manifest.checksums = digest;
+  if (manifest.signature && !verifyManifestSignature(manifest)) fail('签名无效，请重新 sign');
   await writeFile(path.join(root, 'extension.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   const payload = files.map(async (file) => [file, await readFile(path.join(root, file))]);
   const entries = await Promise.all(payload);
@@ -195,6 +228,8 @@ export async function run(argv) {
   if (command === 'pack' || command === 'build') return pack(args);
   if (command === 'dev') return dev(args);
   if (command === 'publish') return publish(args);
+  if (command === 'keygen') return keygen(args);
+  if (command === 'sign') return sign(args);
   usage();
   if (command && command !== '--help' && command !== '-h') process.exitCode = 1;
 }
