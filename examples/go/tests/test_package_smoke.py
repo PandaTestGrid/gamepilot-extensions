@@ -232,12 +232,17 @@ def verify_extension(component_bytes):
         assert archive.read("component.zip") == component_bytes, "nested component differs"
         extension = json.loads(archive.read("extension.json"))
     assert extension == {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "apiVersion": 1,
         "id": "go",
         "name": "围棋辅助",
         "version": "1.0.0",
+        "engines": {"gamepilot": ">=0.1.2"},
+        "platforms": ["windows-x64"],
+        "publisher": "GamePilot",
+        "description": "KataGo 本地围棋辅助",
         "permissions": ["model.infer", "storage", "vision.read", "device.input"],
-        "panels": [{"id": "board", "title": "围棋", "view": "go.assistant.v1", "location": "right"}],
+        "panels": [{"id": "board", "title": "围棋", "renderer": "host", "view": "go.assistant.v1", "location": "right"}],
         "commands": [{"id": "open-board", "title": "打开围棋辅助", "panel": "board"}],
         "component": "component.zip",
         "modelComponent": "katago-go",

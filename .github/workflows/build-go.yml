@@ -1,0 +1,62 @@
+name: build-go-extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download KataGo and network
+        shell: pwsh
+        run: |
+          $engine = Join-Path $env:RUNNER_TEMP 'go-engine'
+          New-Item -ItemType Directory -Force -Path $engine | Out-Null
+          $assets = @(
+            @{ Name = 'avx2'; Url = 'https://github.com/lightvector/KataGo/releases/download/v1.16.4/katago-v1.16.4-eigenavx2-windows-x64.zip' },
+            @{ Name = 'eigen'; Url = 'https://github.com/lightvector/KataGo/releases/download/v1.16.4/katago-v1.16.4-eigen-windows-x64.zip' }
+          )
+          foreach ($asset in $assets) {
+            $zip = Join-Path $env:RUNNER_TEMP "$($asset.Name).zip"
+            Invoke-WebRequest -Uri $asset.Url -OutFile $zip
+            $folder = Join-Path $env:RUNNER_TEMP $asset.Name
+            Expand-Archive -Path $zip -DestinationPath $folder -Force
+            $exe = Get-ChildItem -Path $folder -Recurse -Filter 'katago.exe' | Select-Object -First 1
+            if (-not $exe) { throw "katago.exe missing in $($asset.Name)" }
+            Copy-Item $exe.FullName (Join-Path $engine "katago-$($asset.Name).exe") -Force
+          }
+          $dllSource = Join-Path $env:RUNNER_TEMP 'eigen'
+          Get-ChildItem -Path $dllSource -Recurse -Filter '*.dll' | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path $engine $_.Name) -Force
+          }
+          Invoke-WebRequest -Uri 'https://katagoarchive.org/g170/neuralnets/g170e-b15c192-s1672170752-d466197061.bin.gz' -OutFile (Join-Path $engine 'g170e-b15c192-s1672170752-d466197061.bin.gz')
+
+      - name: Build component and extension
+        shell: pwsh
+        run: |
+          $engine = Join-Path $env:RUNNER_TEMP 'go-engine'
+          $python = (Get-Command python).Source
+          python examples/go/build_component.py --engine-dir $engine --python-exe $python
+          python examples/go/build_extension.py
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          python -m pip install pytest
+          python -m pytest examples/go/tests/test_package_smoke.py -q
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: go-extension-windows-x64
+          path: |
+            examples/go/dist/katago-go-1.0.0-win32-x86_64.zip
+            examples/go/dist/go-extension-1.0.0.zip
