@@ -1,23 +1,37 @@
-> 已迁入 `gamepilot-extensions`，当前源码只声明 `windows-x64` 构建目标；组件资产和发布待补。
-
 # 斗地主辅助（douzero）
 
-扩展包：`dist/douzero-extension-1.5.0.zip`（`python build_extension.py` 生成）。模型组件 `douzero-int8` 原样复用已安装的 1.4.0 包里的 `component.zip`（约 44 MB），只更换清单：版本 1.5.0，权限增加 `device.input`（自动出牌要点击设备）。
+本地 DouZero 斗地主建议面板。模型组件 `douzero-int8` 自带 CPython 运行时、
+numpy/onnxruntime 和三个位置的 ONNX 权重，不下载模型，也不联网。
 
-## 安装
+## 构建
 
-1. 完全退出并重启 GamePilot。
-2. 在扩展管理里安装 `douzero-extension-1.5.0.zip`（会覆盖 1.4.0）。
-3. 同意 `vision.read`、`device.input` 权限。
+```bash
+python build_component.py --models-dir component/models
+python build_extension.py --component dist/douzero-int8-1.0.0-darwin-arm64.zip
+```
+
+模型权重位于 `component/models/`（上游 `palemoky/douzero-baselines` 的 WP 基线），
+来源与许可证见 `THIRD_PARTY_NOTICES.md`。当前组件仅在 macOS arm64 上本地验证；
+Windows 需要在 Windows 上用对应 Python 运行时和 `.pyd` 依赖重新构建。
+
+## 测试
+
+```bash
+python -m pytest tests -q
+```
+
+测试使用真实权重运行 ONNX 推理，并校验手牌、位置、历史与合法动作。
 
 ## 使用
 
-- 左侧默认是全息牌桌；点右侧「校准」才显示设备画面：框选「我的手牌 / 底牌 / 各家出牌」区域，并用「出牌键」「不出键」在画面上点出两个按钮的位置（归一化存档，换分辨率不用重来）。
-- 「设置牌局」填好地主、初始手牌、底牌后才开始记牌；「开始游戏」= 自动识别 + 自动出牌。
-- 自动出牌：轮到我方 → 分析 → 逐张点选推荐的牌 → 点「出牌」（建议不出则点「不出」）→ 校验手牌变化；没生效最多再点一次按钮，仍失败就停止并说明原因。
+- 左侧是牌桌；点右侧「校准」显示设备画面并框选「我的手牌 / 底牌 / 各家出牌」区域。
+- 「设置牌局」填好地主、初始手牌、底牌；「开始游戏」启动自动识别与自动出牌。
+- 自动出牌只在我方回合调用本地模型，得到候选动作后点击设备。
+- 面板需要 `model.infer`、`storage`、`vision.read`、`device.input` 权限。
 
 ## 已知限制
 
-- 对手「不出」不会被自动记录，需要在「牌局」页签里手动记，否则轮到谁会错位。
-- 点牌后已选中的牌无法撤销；点牌途中牌桌变了会放弃这一步，选中状态留在游戏里。
-- 只用合成数据和单元测试验证过，没有在真机斗地主上跑过。
+- 对手「不出」需要手动在「牌局」页签记录，否则回合会错位。
+- 点牌途中牌桌变化会放弃当前建议；已经点选的牌无法自动撤回。
+- 自动识别依赖校准区域，仅在合成数据和单元测试上验证过。
+- 目前发布 macOS arm64 包；Windows x64 等待构建产物。
