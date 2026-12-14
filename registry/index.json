@@ -147,6 +147,38 @@
       "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/go-v1.0.0/go-extension-1.0.0.zip",
       "sha256": "c1bf7fe4ec65364922cedf752fddcdd7e6f13a50a28dc2a11fcb6df2769cfa50",
       "size": 55670713
+    },
+    {
+      "id": "douzero",
+      "name": "斗地主辅助",
+      "version": "1.5.0",
+      "apiVersion": 1,
+      "platforms": [
+        "macos-arm64",
+        "windows-x64"
+      ],
+      "permissions": [
+        "model.infer",
+        "storage",
+        "vision.read",
+        "device.input"
+      ],
+      "description": "DouZero 本地斗地主辅助：识别手牌并按本地模型给出出牌建议",
+      "publisher": "GamePilot",
+      "assets": [
+        {
+          "platform": "macos-arm64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/douzero-v1.5.0/douzero-extension-1.5.0-macos-arm64.zip",
+          "sha256": "31cfd960155f372ce0b8734d770bd8811fa4b5b285ff6fe33623af1d299098cb",
+          "size": 55814821
+        },
+        {
+          "platform": "windows-x64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/douzero-v1.5.0/douzero-extension-1.5.0-windows-x64.zip",
+          "sha256": "66d79c2f2f11fcfa0aa494f9d28ece34b86abab25a68bb42b9729e7e2a977c21",
+          "size": 53767004
+        }
+      ]
     }
   ]
 }
