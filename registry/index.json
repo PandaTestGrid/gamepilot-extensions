@@ -82,7 +82,8 @@
       "version": "1.0.0",
       "apiVersion": 1,
       "platforms": [
-        "macos-arm64"
+        "macos-arm64",
+        "windows-x64"
       ],
       "permissions": [
         "model.infer",
@@ -95,7 +96,21 @@
       "minGamepilot": ">=0.1.2",
       "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/gomoku-v1.0.0/gomoku-extension-1.0.0-macos-arm64.zip",
       "sha256": "3a56641485fb2fcae18addaa576173a9f2a5895327665110eba58e25e56fdc69",
-      "size": 23028508
+      "size": 23028508,
+      "assets": [
+        {
+          "platform": "macos-arm64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/gomoku-v1.0.0/gomoku-extension-1.0.0-macos-arm64.zip",
+          "sha256": "3a56641485fb2fcae18addaa576173a9f2a5895327665110eba58e25e56fdc69",
+          "size": 23028508
+        },
+        {
+          "platform": "windows-x64",
+          "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/gomoku-v1.0.0/gomoku-extension-1.0.0-windows-x64.zip",
+          "sha256": "ec8fd9057d72fd2ab13bdac28f801557d44a1c0a184d8c5f4be62e5455c91940",
+          "size": 23787863
+        }
+      ]
     },
     {
       "id": "go",
