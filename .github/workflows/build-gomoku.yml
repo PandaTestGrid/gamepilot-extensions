@@ -1,0 +1,51 @@
+name: build-gomoku-extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Rapfi
+        shell: pwsh
+        run: |
+          $engine = Join-Path $env:RUNNER_TEMP 'gomoku-engine'
+          New-Item -ItemType Directory -Force -Path $engine | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP 'rapfi.7z'
+          Invoke-WebRequest -Uri 'https://github.com/dhbloo/rapfi/releases/download/250615/Rapfi-engine.7z' -OutFile $archive
+          $extract = Join-Path $env:RUNNER_TEMP 'rapfi-extract'
+          & 'C:\Program Files\7-Zip\7z.exe' x $archive "-o$extract" -y | Out-Null
+          Get-ChildItem -Path $extract -Recurse -File | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path $engine $_.Name) -Force
+          }
+
+      - name: Build component and extension
+        shell: pwsh
+        run: |
+          $engine = Join-Path $env:RUNNER_TEMP 'gomoku-engine'
+          $python = (Get-Command python).Source
+          python examples/gomoku/build_component.py --engine-dir $engine
+          python examples/gomoku/build_extension.py
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          python -m pip install pytest
+          python -m pytest examples/gomoku/tests/test_package_smoke.py -q
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gomoku-extension-windows-x64
+          path: |
+            examples/gomoku/dist/rapfi-gomoku-1.0.0-win32-x86_64.zip
+            examples/gomoku/dist/gomoku-extension-1.0.0-windows-x64.zip
