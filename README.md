@@ -70,7 +70,7 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 | 插件 | 状态 |
 | --- | --- |
 | PerfDeck | 已迁移，1.0.2 |
-| 中国象棋辅助 | 已迁移，1.0.0（macOS） |
-| 五子棋辅助 | 已迁移，1.0.0（macOS） |
+| 中国象棋辅助 | 已迁移，1.0.0（macOS arm64 + Windows x64，Windows CI 构建） |
+| 五子棋辅助 | 已迁移，1.0.0（macOS arm64 + Windows x64，Windows CI 构建） |
 | 围棋辅助 | 已迁移，1.0.0（Windows x64，CI 构建） |
 | 斗地主辅助 | 源码已迁移，待补组件构建与发布 |
