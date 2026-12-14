@@ -14,6 +14,8 @@ examples/hello-world/        已发布的最小 Web 插件
 examples/perfdeck/           Android 性能采集插件
 examples/pikafish/           中国象棋辅助插件
 examples/gomoku/             五子棋辅助插件
+examples/go/                 围棋辅助插件（源码）
+examples/douzero/            斗地主辅助插件（源码）
 scripts/build_extension.py   无 Node 环境的构建脚本
 ```
 
@@ -70,5 +72,5 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 | PerfDeck | 已迁移，1.0.2 |
 | 中国象棋辅助 | 已迁移，1.0.0（macOS） |
 | 五子棋辅助 | 已迁移，1.0.0（macOS） |
-| 围棋辅助 | 待迁移（需要各平台 KataGo 构建） |
-| 斗地主辅助 | 待迁移（组件资产待整理） |
+| 围棋辅助 | 源码已迁移，待补组件构建与发布 |
+| 斗地主辅助 | 源码已迁移，待补组件构建与发布 |
