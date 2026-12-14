@@ -126,8 +126,24 @@ function hasFlag(args, name) {
 
 export function mergeRegistry(index, entry) {
   if (!index || index.schemaVersion !== 1 || !Array.isArray(index.extensions)) fail('registry/index.json 格式无效');
+  const previous = index.extensions.find((item) => item.id === entry.id);
+  let next = entry;
+  if (previous && Array.isArray(entry.platforms) && entry.platforms.length === 1 && entry.download) {
+    const platform = entry.platforms[0];
+    const assets = Array.isArray(previous.assets)
+      ? previous.assets.filter((asset) => asset.platform !== platform)
+      : previous.platforms?.length === 1 && previous.download
+        ? [{ platform: previous.platforms[0], download: previous.download, sha256: previous.sha256, size: previous.size }]
+        : [];
+    const updated = { platform, download: entry.download, sha256: entry.sha256, size: entry.size };
+    next = {
+      ...entry,
+      platforms: [...new Set([...(previous.platforms ?? []), platform])],
+      assets: [...assets, updated],
+    };
+  }
   const items = index.extensions.filter((item) => item.id !== entry.id);
-  items.push(entry);
+  items.push(next);
   if (items.length > 256) fail('registry 条目过多');
   return { schemaVersion: 1, extensions: items };
 }

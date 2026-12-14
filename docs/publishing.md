@@ -66,3 +66,7 @@ node packages/cli/bin/gamepilot-plugin.mjs pack ./my-plugin
 
 宿主校验 HTTPS 域名、ZIP 大小、SHA-256、manifest 和权限；带签名的包另外校验发布者签名；
 自动更新和插件市场尚未启用。不要发布来源不可信的 ZIP。
+
+## 多平台发布
+
+同一条目再次发布时，CLI 会按 manifest 的 `platforms` 更新对应平台资产，并保留其他平台已有资产。发布前请确认 registry 中同一版本的每个平台资产都可下载。
