@@ -9,6 +9,16 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
+
+
+def _platform_tag() -> str:
+    if sys.platform == "win32":
+        return "windows-x64"
+    if sys.platform == "darwin":
+        return f"macos-{'arm64' if platform.machine().lower() == 'arm64' else 'x64'}"
+    raise SystemExit(f"unsupported build host: {sys.platform}")
+
+
 VERSION = "1.0.0"
 MODEL = ROOT / "models" / "chessboard.onnx"
 MODEL_PATH = "models/chessboard.onnx"
@@ -70,7 +80,7 @@ def main() -> None:
         "name": "中国象棋辅助",
         "version": VERSION,
         "engines": {"gamepilot": ">=0.1.2"},
-        "platforms": ["macos-arm64"],
+        "platforms": [_platform_tag()],
         "publisher": "GamePilot",
         "description": "Pikafish 中国象棋辅助",
         "permissions": ["model.infer", "storage", "vision.read", "device.input"],

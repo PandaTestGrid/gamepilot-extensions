@@ -9,6 +9,16 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
+
+
+def _platform_tag() -> str:
+    if sys.platform == "win32":
+        return "windows-x64"
+    if sys.platform == "darwin":
+        return f"macos-{'arm64' if platform.machine().lower() == 'arm64' else 'x64'}"
+    raise SystemExit(f"unsupported build host: {sys.platform}")
+
+
 VERSION = "1.0.0"
 COMPONENT_ID = "rapfi-gomoku"
 REPORT = ROOT / "dist" / "extension-build.json"
@@ -58,7 +68,7 @@ def main() -> None:
         "name": "五子棋辅助",
         "version": VERSION,
         "engines": {"gamepilot": ">=0.1.2"},
-        "platforms": ["macos-arm64"],
+        "platforms": [_platform_tag()],
         "publisher": "GamePilot",
         "description": "Rapfi 五子棋辅助",
         "permissions": ["model.infer", "storage", "vision.read", "device.input"],
