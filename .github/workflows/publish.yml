@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test CLI
+        run: npm test
       - name: Publish release and registry
         env:
           GH_TOKEN: ${{ github.token }}
