@@ -36,7 +36,8 @@ def main() -> None:
         nested = json.loads(archive.read("manifest.json"))
     if nested.get("id") != COMPONENT_ID:
         raise SystemExit(f"unexpected nested component id: {nested.get('id')!r}")
-    platform_name = f"{'macos' if nested['platform'] == 'darwin' else 'windows'}-{nested['arch']}"
+    arch = {'x86_64': 'x64'}.get(nested['arch'], nested['arch'])
+    platform_name = f"{'macos' if nested['platform'] == 'darwin' else 'windows'}-{arch}"
     manifest = {
         "schemaVersion": 2,
         "apiVersion": 1,
