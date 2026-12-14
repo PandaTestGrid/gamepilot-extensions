@@ -57,7 +57,7 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 1. 修改插件版本。
 2. 构建 ZIP。
 3. 创建 GitHub Release 并上传 ZIP。
-4. 更新 `registry/index.json` 的 `version`、`download`、`sha256`、`size`。
+4. 更新 `registry/index.json` 的 `version`、`download`、`sha256`、`size`；多平台版本可用 `assets` 按平台列出各自的包，宿主会按当前平台选择。
 5. 推送 `registry/index.json`。
 
 插件包不提交到 git；Release 资产才是分发源。GitHub Release 标签和
