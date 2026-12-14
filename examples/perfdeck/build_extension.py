@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 COMPONENT_ID = "perfdeck-collector"
 VIEW = "perfdeck.perf.v1"
 
@@ -43,14 +43,22 @@ def main() -> None:
     if nested.get("id") != COMPONENT_ID:
         raise SystemExit(f"component id 不匹配: {nested.get('id')!r}")
     target = f"{nested['platform']}-{nested['arch']}"
-    output = Path(args.out).resolve() / f"perfdeck-extension-{VERSION}-{target}.zip"
+    platform = {"win32-x86_64": "windows-x64", "darwin-arm64": "macos-arm64", "darwin-x86_64": "macos-x64"}.get(target)
+    if platform is None:
+        raise SystemExit(f"unsupported component target: {target}")
+    output = Path(args.out).resolve() / f"perfdeck-extension-{VERSION}-{platform}.zip"
     manifest = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "apiVersion": 1,
         "id": "perfdeck",
         "name": "PerfDeck 性能测试",
         "version": VERSION,
+        "engines": {"gamepilot": ">=0.1.2"},
+        "platforms": [platform],
+        "publisher": "GamePilot",
+        "description": "Android 性能采集与监控",
         "permissions": ["perf.read", "perf.control"],
-        "panels": [{"id": "perf", "title": "性能测试", "view": VIEW, "location": "center"}],
+        "panels": [{"id": "perf", "title": "性能测试", "renderer": "host", "view": VIEW, "location": "center"}],
         "commands": [{"id": "open-perf", "title": "打开性能测试", "panel": "perf"}],
         "component": "component.zip",
         "modelComponent": COMPONENT_ID,
@@ -73,7 +81,7 @@ def main() -> None:
                 "version": VERSION,
                 "permissions": manifest["permissions"],
                 "component": str(component),
-                "target": target,
+                "target": platform,
             },
             ensure_ascii=False,
         )
