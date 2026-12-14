@@ -11,6 +11,8 @@ packages/sdk/                @gamepilot/plugin-sdk 类型契约
 packages/cli/                @gamepilot/plugin-cli 创建/校验/打包/本地仓库
 templates/basic/             新插件模板
 examples/hello-world/        已发布的最小 Web 插件
+examples/perfdeck/           Android 性能采集插件
+examples/pikafish/           中国象棋辅助插件
 scripts/build_extension.py   无 Node 环境的构建脚本
 ```
 
@@ -42,7 +44,7 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 - `apiVersion: 1`
 - `engines.gamepilot`
 - `platforms`
-- `panels[].renderer: "web"` 和 `entry`
+- `panels[].renderer: "web"` + `entry`，或兼容内置视图的 `renderer: "host"` + `view`
 - 所有非 `extension.json` 文件的 SHA-256
 
 宿主在沙箱 iframe 中运行 HTML，只通过 `window.gamepilot` 暴露白名单 API。
