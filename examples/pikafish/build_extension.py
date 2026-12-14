@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 
 
-def _platform_tag() -> str:
+def _manifest_platform() -> str:
     if sys.platform == "win32":
         return "windows-x64"
     if sys.platform == "darwin":
@@ -80,7 +80,7 @@ def main() -> None:
         "name": "中国象棋辅助",
         "version": VERSION,
         "engines": {"gamepilot": ">=0.1.2"},
-        "platforms": [_platform_tag()],
+        "platforms": [_manifest_platform()],
         "publisher": "GamePilot",
         "description": "Pikafish 中国象棋辅助",
         "permissions": ["model.infer", "storage", "vision.read", "device.input"],
