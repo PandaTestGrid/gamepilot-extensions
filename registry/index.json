@@ -39,6 +39,27 @@
       "publisher": "GamePilot",
       "minGamepilot": ">=0.1.2",
       "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/v1.2.0/gamepilot.hello-world-1.2.0.zip"
+    },
+    {
+      "id": "pikafish",
+      "name": "中国象棋辅助",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "platforms": [
+        "macos-arm64"
+      ],
+      "permissions": [
+        "model.infer",
+        "storage",
+        "vision.read",
+        "device.input"
+      ],
+      "description": "Pikafish 本地中国象棋辅助",
+      "publisher": "GamePilot",
+      "minGamepilot": ">=0.1.2",
+      "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/pikafish-v1.0.0/pikafish-extension-1.0.0-macos-arm64.zip",
+      "sha256": "a639d3cedf52b05780c562323de676f8941fa6953e4ffeca2499c12ead8e50a2",
+      "size": 90029229
     }
   ]
 }
