@@ -62,3 +62,13 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 `download` URL 必须一致。
 
 详细契约见宿主仓库 [docs/plugin-system.md](https://github.com/PandaTestGrid/Gamepilot/blob/main/docs/plugin-system.md)。
+
+## 迁移状态
+
+| 插件 | 状态 |
+| --- | --- |
+| PerfDeck | 已迁移，1.0.2 |
+| 中国象棋辅助 | 已迁移，1.0.0（macOS） |
+| 五子棋辅助 | 已迁移，1.0.0（macOS） |
+| 围棋辅助 | 待迁移（需要各平台 KataGo 构建） |
+| 斗地主辅助 | 待迁移（组件资产待整理） |
