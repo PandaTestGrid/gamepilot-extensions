@@ -101,7 +101,7 @@
       "minGamepilot": ">=0.1.2",
       "download": "https://github.com/PandaTestGrid/gamepilot-extensions/releases/download/go-v1.0.0/go-extension-1.0.0.zip",
       "sha256": "c1bf7fe4ec65364922cedf752fddcdd7e6f13a50a28dc2a11fcb6df2769cfa50",
-      "size": 55625183
+      "size": 55670713
     }
   ]
 }
