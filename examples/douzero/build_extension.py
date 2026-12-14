@@ -16,7 +16,7 @@ COMPONENT_ID = "douzero-int8"
 def _arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--component", default="", help="Path to a douzero-int8 component ZIP")
-    parser.add_argument("--out", default=str(ROOT / "dist" / f"douzero-extension-{VERSION}.zip"))
+    parser.add_argument("--out", default="")
     return parser.parse_args()
 
 
@@ -67,7 +67,7 @@ def main() -> None:
         "extension.json": (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
         "component.zip": component_bytes,
     }
-    output = Path(args.out).resolve()
+    output = Path(args.out).resolve() if args.out else ROOT / "dist" / f"douzero-extension-{VERSION}-{platform_name}.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
         for name, data in payload.items():

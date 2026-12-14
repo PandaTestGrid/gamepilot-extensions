@@ -31,4 +31,4 @@ jobs:
           name: douzero-extension-windows-x64
           path: |
             examples/douzero/dist/douzero-int8-1.0.0-win32-x86_64.zip
-            examples/douzero/dist/douzero-extension-1.5.0.zip
+            examples/douzero/dist/douzero-extension-1.5.0-windows-x64.zip
