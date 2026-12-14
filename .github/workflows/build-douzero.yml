@@ -18,8 +18,10 @@ jobs:
         run: python -m pip install --upgrade pip onnxruntime numpy pytest
       - name: Build component and extension
         working-directory: examples/douzero
+        shell: pwsh
         run: |
-          python build_component.py --python-exe python --models-dir component/models
+          $python = (Get-Command python).Source
+          python build_component.py --python-exe $python --models-dir component/models
           python build_extension.py --component dist/douzero-int8-1.0.0-win32-x86_64.zip
       - name: Test component
         working-directory: examples/douzero
