@@ -13,6 +13,7 @@ templates/basic/             新插件模板
 examples/hello-world/        已发布的最小 Web 插件
 examples/perfdeck/           Android 性能采集插件
 examples/pikafish/           中国象棋辅助插件
+examples/gomoku/             五子棋辅助插件
 scripts/build_extension.py   无 Node 环境的构建脚本
 ```
 
