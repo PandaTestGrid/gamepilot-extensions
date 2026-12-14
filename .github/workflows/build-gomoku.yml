@@ -34,7 +34,7 @@ jobs:
         run: |
           $engine = Join-Path $env:RUNNER_TEMP 'gomoku-engine'
           $python = (Get-Command python).Source
-          python examples/gomoku/build_component.py --engine-dir $engine
+          python examples/gomoku/build_component.py --engine-dir $engine --python-exe $python
           python examples/gomoku/build_extension.py
 
       - name: Smoke test
