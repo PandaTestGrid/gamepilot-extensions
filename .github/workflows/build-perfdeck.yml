@@ -1,0 +1,43 @@
+name: build-perfdeck-extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: astral-sh/setup-uv@v4
+
+      - name: Download adb
+        shell: pwsh
+        run: |
+          $adb = Join-Path $env:RUNNER_TEMP 'platform-tools'
+          New-Item -ItemType Directory -Force -Path $adb | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP 'platform-tools.zip'
+          Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $env:RUNNER_TEMP -Force
+
+      - name: Build component and extension
+        shell: pwsh
+        run: |
+          $python = (Get-Command python).Source
+          $adb = Join-Path $env:RUNNER_TEMP 'platform-tools\adb.exe'
+          python examples/perfdeck/build_component.py --runtime-python $python --adb $adb --install-deps
+          python examples/perfdeck/build_extension.py --component examples/perfdeck/dist/perfdeck-collector-1.0.2-win32-x86_64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perfdeck-extension-windows-x64
+          path: |
+            examples/perfdeck/dist/perfdeck-collector-1.0.2-win32-x86_64.zip
+            examples/perfdeck/dist/perfdeck-extension-1.0.3-windows-x64.zip
