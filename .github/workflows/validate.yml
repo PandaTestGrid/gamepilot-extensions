@@ -19,3 +19,5 @@ jobs:
         run: |
           node packages/cli/bin/gamepilot-plugin.mjs pack examples/hello-world
           node packages/cli/bin/gamepilot-plugin.mjs validate examples/hello-world
+      - name: Validate registry
+        run: python3 scripts/validate_registry.py
