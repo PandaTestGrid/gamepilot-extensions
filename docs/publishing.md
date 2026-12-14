@@ -22,14 +22,21 @@ ZIP 内的 `extension.json` 已写入每个文件的 SHA-256。
 ## 上传
 
 ```bash
-gh release create v1.0.0 my-plugin/dist/my-plugin-1.0.0.zip \
-  --title "my-plugin 1.0.0" \
-  --notes "首个版本"
+node packages/cli/bin/gamepilot-plugin.mjs publish ./my-plugin \
+  --tag v1.0.0 \
+  --registry registry/index.json
+```
+
+`publish` 会打包、创建或更新 GitHub Release、上传 ZIP，并把条目写入 registry/index.json；
+需要已登录的 `gh` CLI。先用 `--dry-run` 查看 Release 命令和索引条目：
+
+```bash
+node packages/cli/bin/gamepilot-plugin.mjs publish ./my-plugin --tag v1.0.0 --dry-run
 ```
 
 ## 更新索引
 
-把 `my-plugin-1.0.0.json` 的条目合并到 `registry/index.json`，确认：
+`publish` 会自动合并 `registry/index.json`；也可以手工合并 `my-plugin-1.0.0.json`，确认：
 
 - `download` 指向刚才上传的资产
 - `sha256` 和 `size` 与 ZIP 一致

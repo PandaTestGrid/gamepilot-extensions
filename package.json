@@ -2,8 +2,11 @@
   "name": "gamepilot-extensions",
   "private": true,
   "packageManager": "pnpm@10.23.0",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "plugin": "node packages/cli/bin/gamepilot-plugin.mjs"
+    "plugin": "node packages/cli/bin/gamepilot-plugin.mjs",
+    "test": "node --test packages/cli/test/*.test.mjs"
   }
 }

@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,7 @@ function usage() {
   validate <dir>                         校验清单和文件
   pack <dir>                             构建 dist/<id>-<version>.zip
   dev <dir> [--port 17890]               构建并启动本地插件仓库
+  publish <dir> --tag <tag> [--registry registry/index.json] [--dry-run]  发布 GitHub Release 并更新索引
 `);
 }
 function option(args, name) {
@@ -85,6 +87,57 @@ async function packInto(root) {
   return { file, entry, manifest };
 }
 
+function hasFlag(args, name) {
+  return args.includes(name);
+}
+
+export function mergeRegistry(index, entry) {
+  if (!index || index.schemaVersion !== 1 || !Array.isArray(index.extensions)) fail('registry/index.json 格式无效');
+  const items = index.extensions.filter((item) => item.id !== entry.id);
+  items.push(entry);
+  if (items.length > 256) fail('registry 条目过多');
+  return { schemaVersion: 1, extensions: items };
+}
+
+async function publish(args) {
+  const root = path.resolve(args[0] ?? '.');
+  const result = await packInto(root);
+  const filename = path.basename(result.file);
+  const repo = option(args, '--repo') ?? 'PandaTestGrid/gamepilot-extensions';
+  const tag = option(args, '--tag') ?? `v${result.manifest.version}`;
+  const registryFile = path.resolve(option(args, '--registry') ?? 'registry/index.json');
+  const dryRun = hasFlag(args, '--dry-run');
+  const download = `https://github.com/${repo}/releases/download/${tag}/${filename}`;
+  const entry = { ...result.entry, download };
+  let index;
+  try {
+    index = JSON.parse(await readFile(registryFile, 'utf8'));
+  } catch (error) {
+    fail(`无法读取 registry: ${registryFile} (${error.message})`);
+  }
+  const merged = mergeRegistry(index, entry);
+  if (dryRun) {
+    console.log(`gh release create ${tag} ${result.file} --repo ${repo} --title "${result.manifest.name} ${result.manifest.version}"`);
+    console.log(`registry: ${registryFile}`);
+    console.log(JSON.stringify(entry, null, 2));
+    return;
+  }
+  execFileSync('gh', ['auth', 'status'], { stdio: 'ignore' });
+  let created = true;
+  try {
+    execFileSync('gh', ['release', 'view', tag, '--repo', repo], { stdio: 'ignore' });
+    created = false;
+  } catch {
+    // 标签不存在时创建新 Release
+  }
+  const ghArgs = created
+    ? ['release', 'create', tag, result.file, '--repo', repo, '--title', `${result.manifest.name} ${result.manifest.version}`, '--notes', `发布 ${result.manifest.name} ${result.manifest.version}`]
+    : ['release', 'upload', tag, result.file, '--repo', repo, '--clobber'];
+  execFileSync('gh', ghArgs, { stdio: 'inherit' });
+  await writeFile(registryFile, `${JSON.stringify(merged, null, 2)}\n`);
+  console.log(`published ${result.manifest.id}@${result.manifest.version} -> ${tag}`);
+}
+
 function contentType(file) {
   if (file.endsWith('.json')) return 'application/json; charset=utf-8';
   if (file.endsWith('.zip')) return 'application/zip';
@@ -141,6 +194,7 @@ export async function run(argv) {
   if (command === 'validate') return validate(args);
   if (command === 'pack' || command === 'build') return pack(args);
   if (command === 'dev') return dev(args);
+  if (command === 'publish') return publish(args);
   usage();
   if (command && command !== '--help' && command !== '-h') process.exitCode = 1;
 }
