@@ -69,7 +69,7 @@ node packages/cli/bin/gamepilot-plugin.mjs dev examples/hello-world
 
 | 插件 | 状态 |
 | --- | --- |
-| PerfDeck | 已迁移，1.0.2 |
+| PerfDeck | 已迁移，扩展 1.0.3（manifest v2），组件 1.0.2 |
 | 中国象棋辅助 | 已迁移，1.0.0（macOS arm64 + Windows x64，Windows CI 构建） |
 | 五子棋辅助 | 已迁移，1.0.0（macOS arm64 + Windows x64，Windows CI 构建） |
 | 围棋辅助 | 已迁移，1.0.0（Windows x64，CI 构建） |
