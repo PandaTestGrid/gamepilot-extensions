@@ -38,7 +38,7 @@ def _platform_tag(platform_name: str, arch: str) -> str:
 
 def _arguments():
     default_platform, default_arch = _host_target()
-    platform_tag = _platform_tag(default_platform, default_arch)
+    platform_tag = _manifest_platform()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--component",

@@ -34,7 +34,7 @@ def _host_target() -> tuple[str, str]:
 
 def _arguments():
     default_platform, default_arch = _host_target()
-    platform_tag = {"win32": "windows", "darwin": "macos"}[default_platform] + f"-{default_arch}"
+    platform_tag = _manifest_platform()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--component",
